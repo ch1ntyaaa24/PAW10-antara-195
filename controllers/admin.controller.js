@@ -1,10 +1,11 @@
 const bcrypt = require('bcrypt');
-const { Admin } = require('../models');
 const sendResponse = require('../utils/response');
+// Import model Admin dan ChatHistory dari index models kamu
+const { Admin, ChatHistory } = require('../models');
 
-// catatan: sengaja gak ada endpoint public buat register admin baru.
-// Admin dibikin lewat seeder aja (npm run seed), biar gak sembarang orang
-// bisa daftar jadi admin dari luar. Ini juga poin materi keamanan API.
+// ==========================================
+// 1. AUTHENTICATION (Bawaan Kode Kamu)
+// ==========================================
 
 async function login(req, res) {
   try {
@@ -57,4 +58,105 @@ function logout(req, res) {
   });
 }
 
-module.exports = { login, logout };
+// ==========================================
+// 2. FITUR ADMIN: CRUD CHAT HISTORY
+// ==========================================
+
+// READ ALL: Mengambil seluruh log chat tersimpan untuk admin dashboard
+async function getAllLogs(req, res) {
+  try {
+    const logs = await ChatHistory.findAll({
+      order: [['createdAt', 'DESC']],
+    });
+
+    return sendResponse(res, {
+      message: 'Berhasil mengambil semua log chat',
+      data: logs,
+    });
+  } catch (err) {
+    console.error('GetAllLogs error:', err.message);
+    return sendResponse(res, {
+      code: 500,
+      success: false,
+      message: 'Gagal mengambil log chat',
+    });
+  }
+}
+
+// UPDATE: Mengedit teks pesan log chat berdasarkan ID
+async function updateLog(req, res) {
+  try {
+    const { id } = req.params;
+    const { message } = req.body;
+
+    if (!message) {
+      return sendResponse(res, {
+        code: 400,
+        success: false,
+        message: 'Pesan baru wajib diisi',
+      });
+    }
+
+    const chatLog = await ChatHistory.findByPk(id);
+    if (!chatLog) {
+      return sendResponse(res, {
+        code: 404,
+        success: false,
+        message: 'Log chat tidak ditemukan',
+      });
+    }
+
+    chatLog.message = message;
+    await chatLog.save();
+
+    return sendResponse(res, {
+      message: 'Log chat berhasil diperbarui',
+      data: chatLog,
+    });
+  } catch (err) {
+    console.error('UpdateLog error:', err.message);
+    return sendResponse(res, {
+      code: 500,
+      success: false,
+      message: 'Gagal memperbarui log chat',
+    });
+  }
+}
+
+// DELETE: Menghapus 1 pesan spesifik berdasarkan ID
+async function deleteLog(req, res) {
+  try {
+    const { id } = req.params;
+
+    const chatLog = await ChatHistory.findByPk(id);
+    if (!chatLog) {
+      return sendResponse(res, {
+        code: 404,
+        success: false,
+        message: 'Log chat tidak ditemukan',
+      });
+    }
+
+    await chatLog.destroy();
+
+    return sendResponse(res, {
+      message: 'Log chat berhasil dihapus',
+    });
+  } catch (err) {
+    console.error('DeleteLog error:', err.message);
+    return sendResponse(res, {
+      code: 500,
+      success: false,
+      message: 'Gagal menghapus log chat',
+    });
+  }
+}
+
+// ⚠️ PASTIKAN SEMUA FUNGSI TER-EXPORT DI SINI ⚠️
+module.exports = {
+  login,
+  logout,
+  getAllLogs,
+  updateLog,
+  deleteLog,
+};

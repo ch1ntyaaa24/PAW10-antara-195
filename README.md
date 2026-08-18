@@ -133,3 +133,30 @@ lapis pertahanan (prompt doang), tapi dilapis dari beberapa sisi.
 - Rate limiting per IP/session biar gak di-spam (`express-rate-limit`)
 - Simpan history chat per session biar bot punya konteks percakapan (multi-turn)
 - Logging semua pertanyaan yang ditolak bot, buat monitoring percobaan misuse
+
+
+
+
+## tugass prak 10
+
+## controllers/chat.controller.js 
+- Mengubah integrasi dari SDK Gemini ke OpenRouter API (axios).
+- Mengambil konteks produk dari database secara aman untuk prompt AI.
+- Menambahkan penanganan error yang lebih tangguh (defensive code).
+
+## controllers/product.controller.js 
+- Menambahkan fungsi operasi CRUD lengkap untuk data produk (createProduct, getAllProducts, getProductById, updateProduct, deleteProduct).
+
+## routes/product.route.js 
+- Mendaftarkan endpoint REST API untuk CRUD produk (POST, GET, PUT, DELETE).
+- app.js (Diperbarui)
+- Memuat konfig dotenv di baris paling atas.
+- Meng-import dan mendaftarkan router produk ke endpoint /api/products.
+
+## .env 
+- Menambahkan variabel OPENROUTER_API_KEY untuk autentikasi API Key OpenRouter.
+
+## package.json 
+- Menambahkan dependency axios untuk melakukan HTTP Request ke OpenRouter.
+
+![alt text](<Screenshot 2026-08-17 202616.png>) 
